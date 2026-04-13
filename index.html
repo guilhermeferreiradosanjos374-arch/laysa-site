@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Laysa ✨</title>
+
+  <style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+
+    background-image: url("foto.jpeg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center 0%;
+  }
+
+  /* 📱 CELULAR (vertical) */
+  @media (max-width: 768px) {
+    body {
+      background-position: center 15%;
+    }
+  }
+
+  /* 📱 CELULAR MUITO PEQUENO */
+  @media (max-width: 480px) {
+    body {
+      background-position: center 10%;
+    }
+  }
+
+  /* 🖥️ TELAS GRANDES */
+  @media (min-width: 1200px) {
+    body {
+      background-position: center 0%;
+    }
+  }
+
+  /* BOTÃO */
+  .botao {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 18px 45px;
+    font-size: 22px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+
+    background: rgba(255,255,255,0.2);
+    color: white;
+    backdrop-filter: blur(8px);
+
+    box-shadow: 0 0 25px rgba(255,255,255,0.3);
+    animation: pulse 2s infinite;
+    z-index: 10;
+  }
+
+  @keyframes pulse {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.08); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+
+  /* TEXTO */
+  .nome {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 50px;
+    font-weight: 600;
+    text-align: center;
+    color: white;
+
+    opacity: 0;
+    animation: fadeIn 1.5s ease forwards;
+
+    text-shadow: 0 0 30px rgba(0,0,0,0.9);
+    z-index: 5;
+  }
+
+  @keyframes fadeIn {
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+  }
+
+  /* TEXTO MENOR NO CELULAR */
+  @media (max-width: 768px) {
+    .nome {
+      font-size: 32px;
+      padding: 0 20px;
+    }
+
+    .botao {
+      font-size: 18px;
+      padding: 15px 30px;
+    }
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<button class="botao" id="btn">✨ Clique aqui</button>
+<canvas id="canvas"></canvas>
+
+<script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const btn = document.getElementById("btn");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let particles = [];
+
+  function randomColor() {
+    return `hsl(${Math.random() * 360}, 80%, 65%)`;
+  }
+
+  function createFirework(x, y) {
+    for (let i = 0; i < 70; i++) {
+      particles.push({
+        x,
+        y,
+        speedX: (Math.random() - 0.5) * 4,
+        speedY: (Math.random() - 0.5) * 4,
+        size: Math.random() * 3 + 1,
+        color: randomColor(),
+        life: 80
+      });
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p, i) => {
+      p.x += p.speedX;
+      p.y += p.speedY;
+      p.life--;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+
+      if (p.life <= 0) particles.splice(i, 1);
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+
+  btn.addEventListener("click", () => {
+    btn.style.display = "none";
+
+    const texto = document.createElement("div");
+    texto.className = "nome";
+    texto.innerText = "Manda 40tinha no pix, pfv";
+
+    document.body.appendChild(texto);
+
+    createFirework(window.innerWidth / 2, window.innerHeight / 2);
+  });
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+
+</body>
+</html>
